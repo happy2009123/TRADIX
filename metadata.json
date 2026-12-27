@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Chart",
+  "description": "Professional multi-asset financial charting and technical analysis platform with customizable themes, indicators, and drawing tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,905 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Cross-device workspace configuration, panes, watchlists, chart settings, templates, saved layouts, and paper account balance for an authenticated trader.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "workspaceRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "confirmBeforeClearDrawings": {
+          "type": "boolean"
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["light", "dark", "system"]
+        },
+        "layoutMode": {
+          "type": "string",
+          "enum": ["1x1", "1x2", "2x1", "2x2", "2x3", "2x4"]
+        },
+        "activePaneId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "activeWatchlistId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "chartSettings": {
+          "type": "object"
+        },
+        "customThemeOverrides": {
+          "type": "object"
+        },
+        "panes": {
+          "type": "array"
+        },
+        "watchlists": {
+          "type": "array"
+        },
+        "templates": {
+          "type": "array"
+        },
+        "savedLayouts": {
+          "type": "array"
+        },
+        "paperStartingBalance": {
+          "type": "number"
+        },
+        "paperBalance": {
+          "type": "number"
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["google", "password", "multi"]
+        },
+        "lastLoginAtMs": {
+          "type": "number"
+        },
+        "loginCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "workspaceRole",
+        "confirmBeforeClearDrawings",
+        "themeMode",
+        "layoutMode",
+        "activePaneId",
+        "activeWatchlistId",
+        "chartSettings",
+        "customThemeOverrides",
+        "panes",
+        "watchlists",
+        "templates",
+        "savedLayouts",
+        "paperStartingBalance",
+        "paperBalance",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserDrawing": {
+      "title": "UserDrawing",
+      "description": "Synchronized chart drawing object belonging to a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "paneId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "tool": {
+          "type": "string",
+          "enum": [
+            "trendline",
+            "ray",
+            "info-line",
+            "extended-line",
+            "trend-angle",
+            "hline",
+            "hray",
+            "vline",
+            "cross-line",
+            "channel",
+            "disjoint-channel",
+            "fibonacci",
+            "fib-extension",
+            "fib-channel",
+            "pitchfork",
+            "gann-box",
+            "long-position",
+            "short-position",
+            "forecast",
+            "price-range",
+            "date-range",
+            "date-price-range",
+            "brush",
+            "highlighter",
+            "rectangle",
+            "rotated-rectangle",
+            "ellipse",
+            "triangle",
+            "arc",
+            "polyline",
+            "xabcd",
+            "abcd",
+            "head-shoulders",
+            "elliott-impulse",
+            "elliott-correction",
+            "text",
+            "note",
+            "callout",
+            "price-label",
+            "arrow",
+            "arrow-mark-up",
+            "arrow-mark-down",
+            "flag"
+          ]
+        },
+        "points": {
+          "type": "array"
+        },
+        "color": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24
+        },
+        "lineWidth": {
+          "type": "number"
+        },
+        "lineStyle": {
+          "type": "string",
+          "enum": ["solid", "dashed", "dotted"]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "showLabel": {
+          "type": "boolean"
+        },
+        "labelPosition": {
+          "type": "string",
+          "enum": ["top-left", "top", "top-right", "left", "middle", "right", "bottom-left", "bottom", "bottom-right"]
+        },
+        "showPrice": {
+          "type": "boolean"
+        },
+        "fillColor": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "fillOpacity": {
+          "type": "number"
+        },
+        "showBackground": {
+          "type": "boolean"
+        },
+        "fontSize": {
+          "type": "number"
+        },
+        "extendLeft": {
+          "type": "boolean"
+        },
+        "extendRight": {
+          "type": "boolean"
+        },
+        "fibLevels": {
+          "type": "array"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "clientCreatedAt": {
+          "type": "number"
+        },
+        "accountSize": {
+          "type": "number"
+        },
+        "riskPercent": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "paneId",
+        "symbol",
+        "tool",
+        "points",
+        "color",
+        "lineWidth",
+        "lineStyle",
+        "text",
+        "visible",
+        "locked",
+        "clientCreatedAt",
+        "accountSize",
+        "riskPercent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserAlert": {
+      "title": "UserAlert",
+      "description": "Synchronized price alert belonging to a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "condition": {
+          "type": "string",
+          "enum": ["above", "below"]
+        },
+        "targetPrice": {
+          "type": "number"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["price", "drawing", "indicator"]
+        },
+        "drawingId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "indicatorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "indicatorThreshold": {
+          "type": "number"
+        },
+        "webhookUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "browserNotify": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "triggeredAtMs": {
+          "type": "number"
+        },
+        "clientCreatedAt": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "symbol",
+        "condition",
+        "targetPrice",
+        "note",
+        "active",
+        "triggeredAtMs",
+        "clientCreatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPaperTrade": {
+      "title": "UserPaperTrade",
+      "description": "Synchronized paper trading position or closed trade record belonging to a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "side": {
+          "type": "string",
+          "enum": ["long", "short"]
+        },
+        "entryPrice": {
+          "type": "number"
+        },
+        "qty": {
+          "type": "number"
+        },
+        "notionalUsd": {
+          "type": "number"
+        },
+        "stopLoss": {
+          "type": "number"
+        },
+        "takeProfit": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "closed"]
+        },
+        "exitPrice": {
+          "type": "number"
+        },
+        "exitReason": {
+          "type": "string",
+          "enum": ["none", "manual", "sl", "tp"]
+        },
+        "realizedPnl": {
+          "type": "number"
+        },
+        "openedAtMs": {
+          "type": "number"
+        },
+        "closedAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "symbol",
+        "side",
+        "entryPrice",
+        "qty",
+        "notionalUsd",
+        "stopLoss",
+        "takeProfit",
+        "note",
+        "status",
+        "exitPrice",
+        "exitReason",
+        "realizedPnl",
+        "openedAtMs",
+        "closedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Delegated administrator record granting access to the Meridian Chart admin console.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin"]
+        },
+        "addedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "role",
+        "addedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Global platform configuration such as announcement banner, maintenance mode, guest access, default paper balance, and featured watchlist symbols.",
+      "type": "object",
+      "properties": {
+        "announcementEnabled": {
+          "type": "boolean"
+        },
+        "announcementText": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "announcementTone": {
+          "type": "string",
+          "enum": ["info", "warning", "success"]
+        },
+        "maintenanceMode": {
+          "type": "boolean"
+        },
+        "allowGuestMode": {
+          "type": "boolean"
+        },
+        "defaultPaperStartingBalance": {
+          "type": "number"
+        },
+        "featuredSymbols": {
+          "type": "array"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "announcementEnabled",
+        "announcementText",
+        "announcementTone",
+        "maintenanceMode",
+        "allowGuestMode",
+        "defaultPaperStartingBalance",
+        "featuredSymbols",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Append-only audit trail recording administrative mutations across users, platform configuration, and moderation actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["user", "config", "admin", "trade", "drawing", "alert"]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "actorUid",
+        "action",
+        "targetType",
+        "targetId",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "UserMt5Account": {
+      "title": "UserMt5Account",
+      "description": "Cloud-synced masked MT5 connection profile, risk policy, and execution mode metadata belonging to a single user (never stores broker passwords or raw device tokens).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "maskedLogin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "brokerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "serverName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "connectionStatus": {
+          "type": "string",
+          "enum": ["unpaired", "paired", "connected", "stale", "disconnected", "revoked"]
+        },
+        "executionMode": {
+          "type": "string",
+          "enum": ["MANUAL", "AUTOMATED"]
+        },
+        "automatedOptIn": {
+          "type": "boolean"
+        },
+        "emergencyStop": {
+          "type": "boolean"
+        },
+        "emergencyCloseAuthorized": {
+          "type": "boolean"
+        },
+        "symbolSuffix": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "maxVolumeLots": {
+          "type": "number"
+        },
+        "maxOpenPositions": {
+          "type": "number"
+        },
+        "maxDailyLoss": {
+          "type": "number"
+        },
+        "requireStopLoss": {
+          "type": "boolean"
+        },
+        "allowedSymbols": {
+          "type": "array"
+        },
+        "lastHeartbeatMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "accountId",
+        "maskedLogin",
+        "brokerName",
+        "serverName",
+        "currency",
+        "isDemo",
+        "connectionStatus",
+        "executionMode",
+        "automatedOptIn",
+        "emergencyStop",
+        "emergencyCloseAuthorized",
+        "symbolSuffix",
+        "maxVolumeLots",
+        "maxOpenPositions",
+        "maxDailyLoss",
+        "requireStopLoss",
+        "allowedSymbols",
+        "lastHeartbeatMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserMt5Execution": {
+      "title": "UserMt5Execution",
+      "description": "Append-only synced MT5 trade execution record belonging to a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "commandId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "symbol": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "executionMode": {
+          "type": "string",
+          "enum": ["MANUAL", "AUTOMATED"]
+        },
+        "filledVolume": {
+          "type": "number"
+        },
+        "fillPrice": {
+          "type": "number"
+        },
+        "retcode": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["filled", "rejected", "failed"]
+        },
+        "realizedPnl": {
+          "type": "number"
+        },
+        "executedAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "accountId",
+        "commandId",
+        "symbol",
+        "action",
+        "executionMode",
+        "filledVolume",
+        "fillPrice",
+        "retcode",
+        "status",
+        "realizedPnl",
+        "executedAtMs",
+        "createdAt"
+      ]
+    },
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Authenticated client device session record without raw tokens or PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["google", "password", "multi"]
+        },
+        "deviceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["desktop", "mobile", "tablet"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "signed_out", "revoked"]
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "lastSeenAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "sessionId",
+        "authProvider",
+        "deviceLabel",
+        "platform",
+        "status",
+        "createdAtMs",
+        "lastSeenAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserWorkspace"
+      },
+      "description": "Per-user workspace preferences, chart panes, watchlists, templates, saved layouts, and paper account balance."
+    },
+    "/users/{userId}/drawings/{drawingId}": {
+      "schema": {
+        "$ref": "#/entities/UserDrawing"
+      },
+      "description": "Per-user synchronized chart drawing objects."
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": {
+        "$ref": "#/entities/UserAlert"
+      },
+      "description": "Per-user synchronized price alerts."
+    },
+    "/users/{userId}/paperTrades/{tradeId}": {
+      "schema": {
+        "$ref": "#/entities/UserPaperTrade"
+      },
+      "description": "Per-user synchronized open and closed paper trades."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/UserSession"
+      },
+      "description": "Per-user active and revoked sign-in session records."
+    },
+    "/users/{userId}/mt5Accounts/{accountId}": {
+      "schema": {
+        "$ref": "#/entities/UserMt5Account"
+      },
+      "description": "Per-user synchronized masked MT5 account profiles, execution mode state, and risk policies."
+    },
+    "/users/{userId}/mt5Executions/{executionId}": {
+      "schema": {
+        "$ref": "#/entities/UserMt5Execution"
+      },
+      "description": "Per-user immutable MT5 execution audit records."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminMember"
+      },
+      "description": "Delegated admin directory checked by Firestore RBAC rules."
+    },
+    "/platformConfig/{configId}": {
+      "schema": {
+        "$ref": "#/entities/PlatformConfig"
+      },
+      "description": "Global platform configuration singleton (doc id: global)."
+    },
+    "/adminLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/AdminAuditLog"
+      },
+      "description": "Immutable append-only administrative audit log."
+    }
+  }
+}

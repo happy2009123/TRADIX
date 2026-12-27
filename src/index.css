@@ -1,0 +1,595 @@
+/* Hallmark · v2.0.0 · redesign: restyle · scope: app · shape: app screen · genre: modern-minimal · theme: meridian-terminal */
+/* Ember/Stone theme · flat warm-paper surfaces, restrained copper accent, no blue or purple washes */
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --font-tv: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Restrained Institutional Light Palette (Warm Stone Paper + Solid Copper Ink) */
+  --bg-app: #f5f3ef;
+  --bg-app-gradient: none;
+  --bg-sidebar: #faf8f5;
+  --bg-chart: #fdfcfa;
+  --bg-panel: #ffffff;
+  --bg-capsule: #ffffff;
+  --bg-search-pill: #f3efe9;
+  --bg-top-veil: linear-gradient(
+    180deg,
+    rgba(253, 252, 250, 0.94) 0%,
+    rgba(253, 252, 250, 0.72) 55%,
+    rgba(253, 252, 250, 0) 100%
+  );
+  --bg-surface: #f2ede6;
+  --bg-surface-hover: #eee9e1;
+  --bg-surface-active: #e2d9cc;
+  --border-color: #e5dfd6;
+  --border-capsule: #ddd6ca;
+  --border-strong: #c8beb0;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #7a7167;
+  --accent-primary: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-gradient: #c2410c;
+  --accent-soft: #fff1e7;
+  --accent-shadow: none;
+  --bullish: #0b8a4b;
+  --bullish-soft: rgba(11, 138, 75, 0.11);
+  --bearish: #d92d3b;
+  --bearish-soft: rgba(217, 45, 59, 0.1);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.11);
+  --gridline: #efeae2;
+  --crosshair: #57534e;
+  --volume-up: rgba(11, 138, 75, 0.24);
+  --volume-down: rgba(217, 45, 59, 0.24);
+
+  /* Crisp neutral elevation — offset and soft blur, never colored halos */
+  --backdrop-scrim: rgba(28, 25, 23, 0.42);
+  --shadow-bar: 0 2px 8px -2px rgba(28, 25, 23, 0.08);
+  --shadow-search: 0 1px 3px rgba(28, 25, 23, 0.05);
+  --shadow-popover: 0 10px 24px -6px rgba(28, 25, 23, 0.14);
+  --shadow-modal: 0 20px 44px -10px rgba(28, 25, 23, 0.2);
+  --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-ui: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-press: 120ms;
+  --duration-ui: 180ms;
+  --duration-sheet: 240ms;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg-app: #100e0c;
+  --bg-app-gradient: none;
+  --bg-sidebar: #15120f;
+  --bg-chart: #13100e;
+  --bg-panel: #1a1613;
+  --bg-capsule: #1a1613;
+  --bg-search-pill: #221d18;
+  --bg-top-veil: linear-gradient(
+    180deg,
+    rgba(19, 16, 14, 0.94) 0%,
+    rgba(19, 16, 14, 0.72) 55%,
+    rgba(19, 16, 14, 0) 100%
+  );
+  --bg-surface: #241f1a;
+  --bg-surface-hover: #2d2620;
+  --bg-surface-active: #382f27;
+  --border-color: #2e2720;
+  --border-capsule: #352d25;
+  --border-strong: #463b30;
+  --text-primary: #f3eee8;
+  --text-secondary: #b8ada0;
+  --text-muted: #8f8478;
+  --accent-primary: #ea580c;
+  --accent-hover: #f97316;
+  --accent-gradient: #ea580c;
+  --accent-soft: rgba(234, 88, 12, 0.16);
+  --accent-shadow: none;
+  --bullish: #18b26b;
+  --bullish-soft: rgba(24, 178, 107, 0.15);
+  --bearish: #ef4444;
+  --bearish-soft: rgba(239, 68, 68, 0.15);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.15);
+  --gridline: #221c16;
+  --crosshair: #b8ada0;
+  --volume-up: rgba(24, 178, 107, 0.25);
+  --volume-down: rgba(239, 68, 68, 0.25);
+
+  --backdrop-scrim: rgba(10, 8, 7, 0.68);
+  --shadow-bar: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
+  --shadow-search: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-popover: 0 12px 28px -6px rgba(0, 0, 0, 0.6);
+  --shadow-modal: 0 22px 48px -10px rgba(0, 0, 0, 0.72);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  height: 100dvh;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  background-color: var(--bg-app);
+  background-image: var(--bg-app-gradient);
+  color: var(--text-primary);
+  caret-color: var(--accent-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-overflow-scrolling: touch;
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+button:not(:disabled),
+a[href],
+select:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+label:has(input[type="checkbox"]),
+label:has(input[type="radio"]),
+label:has(input[type="file"]) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.overflow-y-auto,
+.overflow-x-auto,
+.overflow-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision thin scrollbars aligned with neutral slate tokens */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Crisp flat floating capsules — hairline border + clean offset shadow, no glass blur */
+.meridian-capsule {
+  background-color: var(--bg-capsule);
+  border: 1px solid var(--border-capsule);
+  box-shadow: var(--shadow-bar);
+}
+
+/* Elevated floating rail & popover surface over the chart canvas */
+.meridian-floating-rail {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-capsule);
+  box-shadow: var(--shadow-popover);
+  /* Floating rails are often rendered inside pointer-events-none chart overlays */
+  pointer-events: auto;
+}
+
+.meridian-search-pill {
+  background-color: var(--bg-search-pill);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-search);
+}
+
+/* Subtle paper-to-transparent edge behind floating top controls */
+.meridian-top-veil {
+  background: var(--bg-top-veil);
+}
+
+.meridian-pill-active {
+  background-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.meridian-pill-active:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+/* Unified interactive button hierarchy for modals, panels & popups */
+.meridian-btn-primary {
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  border: 1px solid transparent;
+  transition:
+    transform var(--duration-press) var(--ease-out-ui),
+    background-color 140ms var(--ease-out-ui),
+    opacity 140ms var(--ease-out-ui);
+}
+
+.meridian-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.meridian-btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.meridian-btn-secondary {
+  background-color: var(--bg-panel);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  transition:
+    transform var(--duration-press) var(--ease-out-ui),
+    background-color 140ms var(--ease-out-ui),
+    border-color 140ms var(--ease-out-ui),
+    color 140ms var(--ease-out-ui);
+}
+
+.meridian-btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+.meridian-btn-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.meridian-btn-soft {
+  background-color: var(--accent-soft);
+  color: var(--accent-primary);
+  border: 1px solid transparent;
+  transition:
+    transform var(--duration-press) var(--ease-out-ui),
+    background-color 140ms var(--ease-out-ui),
+    border-color 140ms var(--ease-out-ui);
+}
+
+.meridian-btn-soft:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+}
+
+.meridian-btn-soft:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.meridian-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--text-secondary);
+  transition:
+    transform var(--duration-press) var(--ease-out-ui),
+    background-color 140ms var(--ease-out-ui),
+    color 140ms var(--ease-out-ui);
+}
+
+.meridian-btn-icon:hover:not(:disabled) {
+  background-color: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+.meridian-btn-icon:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+/* Mobile-optimized selected-drawing toolbar: wrap rows and keep comfortable tap targets */
+@media (max-width: 767px) {
+  .drawing-toolbar-rail {
+    width: min(calc(100vw - 16px), 420px);
+    justify-content: center;
+    row-gap: 0.25rem;
+  }
+  .drawing-toolbar-rail button,
+  .drawing-toolbar-rail .meridian-btn-icon {
+    min-height: 2.25rem;
+  }
+  .drawing-toolbar-rail .meridian-btn-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .drawing-toolbar-rail .drawing-delete-btn {
+    width: auto;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+}
+
+/* Purposeful UI transitions (transform & opacity only, never scale(0)) */
+@keyframes meridian-modal-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes meridian-popover-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes meridian-sheet-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes meridian-toast-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.meridian-modal-enter {
+  animation: meridian-modal-in var(--duration-ui) var(--ease-out-ui) both;
+}
+
+.meridian-popover-enter {
+  animation: meridian-popover-in 150ms var(--ease-out-ui) both;
+}
+
+.meridian-sheet-enter {
+  animation: meridian-sheet-in var(--duration-sheet) var(--ease-sheet) both;
+}
+
+@keyframes meridian-toolbar-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-10px, 8px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes meridian-toolbar-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-8px, 6px, 0) scale(0.95);
+  }
+}
+
+.meridian-toolbar-enter {
+  animation: meridian-toolbar-in 220ms var(--ease-out-ui) both;
+  transform-origin: left bottom;
+}
+
+.meridian-toolbar-exit {
+  animation: meridian-toolbar-out 160ms var(--ease-out-ui) both;
+  transform-origin: left bottom;
+  pointer-events: none;
+}
+
+@keyframes meridian-panel-right-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes meridian-panel-right-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0) scale(0.98);
+  }
+}
+
+@keyframes meridian-panel-left-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(8px, 0, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes meridian-panel-left-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(6px, 0, 0) scale(0.98);
+  }
+}
+
+.meridian-panel-right-enter {
+  animation: meridian-panel-right-in 180ms var(--ease-out-ui) both;
+  transform-origin: left top;
+}
+
+.meridian-panel-right-exit {
+  animation: meridian-panel-right-out 140ms var(--ease-out-ui) both;
+  transform-origin: left top;
+  pointer-events: none;
+}
+
+.meridian-panel-left-enter {
+  animation: meridian-panel-left-in 180ms var(--ease-out-ui) both;
+  transform-origin: right top;
+}
+
+.meridian-panel-left-exit {
+  animation: meridian-panel-left-out 140ms var(--ease-out-ui) both;
+  transform-origin: right top;
+  pointer-events: none;
+}
+
+@keyframes meridian-dropdown-up-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes meridian-dropdown-up-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.97);
+  }
+}
+
+.meridian-dropdown-up-enter {
+  animation: meridian-dropdown-up-in 170ms var(--ease-out-ui) both;
+  transform-origin: bottom left;
+}
+
+.meridian-dropdown-up-exit {
+  animation: meridian-dropdown-up-out 130ms var(--ease-out-ui) both;
+  transform-origin: bottom left;
+  pointer-events: none;
+}
+
+.meridian-toast-enter {
+  animation: meridian-toast-in var(--duration-ui) var(--ease-out-ui) both;
+}
+
+.meridian-pressable {
+  transition:
+    transform var(--duration-press) var(--ease-out-ui),
+    background-color 140ms var(--ease-out-ui),
+    border-color 140ms var(--ease-out-ui),
+    color 140ms var(--ease-out-ui),
+    opacity 140ms var(--ease-out-ui);
+}
+
+.meridian-pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@keyframes meridian-twinkle {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.meridian-twinkle-bulb {
+  animation: meridian-twinkle 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meridian-modal-enter,
+  .meridian-popover-enter,
+  .meridian-sheet-enter,
+  .meridian-toolbar-enter,
+  .meridian-toolbar-exit,
+  .meridian-panel-right-enter,
+  .meridian-panel-right-exit,
+  .meridian-panel-left-enter,
+  .meridian-panel-left-exit,
+  .meridian-dropdown-up-enter,
+  .meridian-dropdown-up-exit,
+  .meridian-toast-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .meridian-pressable:active:not(:disabled) {
+    transform: none;
+  }
+
+  .meridian-twinkle-bulb {
+    animation: none;
+  }
+}

@@ -1,0 +1,1000 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'dinabandhukirtania1952@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function workspaceExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidUserWorkspace(data, userId) {
+      return data is map &&
+        data.keys().hasAll([
+          'ownerId',
+          'displayName',
+          'workspaceRole',
+          'confirmBeforeClearDrawings',
+          'themeMode',
+          'layoutMode',
+          'activePaneId',
+          'activeWatchlistId',
+          'chartSettings',
+          'customThemeOverrides',
+          'panes',
+          'watchlists',
+          'templates',
+          'savedLayouts',
+          'paperStartingBalance',
+          'paperBalance',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'displayName',
+          'workspaceRole',
+          'confirmBeforeClearDrawings',
+          'themeMode',
+          'layoutMode',
+          'activePaneId',
+          'activeWatchlistId',
+          'chartSettings',
+          'customThemeOverrides',
+          'panes',
+          'watchlists',
+          'templates',
+          'savedLayouts',
+          'paperStartingBalance',
+          'paperBalance',
+          'authProvider',
+          'lastLoginAtMs',
+          'loginCount',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.workspaceRole is string && data.workspaceRole.size() >= 1 && data.workspaceRole.size() <= 80 &&
+        data.confirmBeforeClearDrawings is bool &&
+        data.themeMode in ['light', 'dark', 'system'] &&
+        data.layoutMode in ['1x1', '1x2', '2x1', '2x2', '2x3', '2x4'] &&
+        data.activePaneId is string && data.activePaneId.size() >= 1 && data.activePaneId.size() <= 40 &&
+        data.activeWatchlistId is string && data.activeWatchlistId.size() >= 1 && data.activeWatchlistId.size() <= 64 &&
+        data.chartSettings is map &&
+        data.chartSettings.keys().size() <= 36 &&
+        data.customThemeOverrides is map &&
+        data.customThemeOverrides.keys().size() <= 4 &&
+        data.panes is list && data.panes.size() >= 1 && data.panes.size() <= 8 && data.panes[0] is map &&
+        data.watchlists is list && data.watchlists.size() >= 1 && data.watchlists.size() <= 20 && data.watchlists[0] is map &&
+        data.templates is list && data.templates.size() <= 30 && (data.templates.size() == 0 || data.templates[0] is map) &&
+        data.savedLayouts is list && data.savedLayouts.size() <= 20 && (data.savedLayouts.size() == 0 || data.savedLayouts[0] is map) &&
+        data.paperStartingBalance is number && data.paperStartingBalance > 0 && data.paperStartingBalance <= 1000000000 &&
+        data.paperBalance is number && data.paperBalance >= 0 && data.paperBalance <= 1000000000 &&
+        (!('authProvider' in data) || data.authProvider in ['google', 'password', 'multi']) &&
+        (!('lastLoginAtMs' in data) || (data.lastLoginAtMs is number && data.lastLoginAtMs >= 0)) &&
+        (!('loginCount' in data) || (data.loginCount is number && data.loginCount >= 0 && data.loginCount <= 10000000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserSession(data, userId, sessionId) {
+      return data is map &&
+        data.keys().hasAll([
+          'ownerId',
+          'sessionId',
+          'authProvider',
+          'deviceLabel',
+          'platform',
+          'status',
+          'createdAtMs',
+          'lastSeenAtMs',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'sessionId',
+          'authProvider',
+          'deviceLabel',
+          'platform',
+          'status',
+          'createdAtMs',
+          'lastSeenAtMs',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        isValidId(data.sessionId) &&
+        data.sessionId == sessionId &&
+        data.authProvider in ['google', 'password', 'multi'] &&
+        data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 80 &&
+        data.platform in ['desktop', 'mobile', 'tablet'] &&
+        data.status in ['active', 'signed_out', 'revoked'] &&
+        data.createdAtMs is number && data.createdAtMs > 0 &&
+        data.lastSeenAtMs is number && data.lastSeenAtMs >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserDrawing(data, userId) {
+      return data is map &&
+        data.keys().hasAll([
+          'ownerId',
+          'paneId',
+          'symbol',
+          'tool',
+          'points',
+          'color',
+          'lineWidth',
+          'lineStyle',
+          'text',
+          'visible',
+          'locked',
+          'clientCreatedAt',
+          'accountSize',
+          'riskPercent',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'paneId',
+          'symbol',
+          'tool',
+          'points',
+          'color',
+          'lineWidth',
+          'lineStyle',
+          'text',
+          'name',
+          'showLabel',
+          'labelPosition',
+          'showPrice',
+          'fillColor',
+          'fillOpacity',
+          'showBackground',
+          'fontSize',
+          'extendLeft',
+          'extendRight',
+          'fibLevels',
+          'visible',
+          'locked',
+          'clientCreatedAt',
+          'accountSize',
+          'riskPercent',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.paneId is string && data.paneId.size() >= 1 && data.paneId.size() <= 40 &&
+        data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 24 &&
+        data.tool in [
+          'trendline',
+          'ray',
+          'info-line',
+          'extended-line',
+          'trend-angle',
+          'hline',
+          'hray',
+          'vline',
+          'cross-line',
+          'channel',
+          'disjoint-channel',
+          'fibonacci',
+          'fib-extension',
+          'fib-channel',
+          'pitchfork',
+          'gann-box',
+          'long-position',
+          'short-position',
+          'forecast',
+          'price-range',
+          'date-range',
+          'date-price-range',
+          'brush',
+          'highlighter',
+          'rectangle',
+          'rotated-rectangle',
+          'ellipse',
+          'triangle',
+          'arc',
+          'polyline',
+          'xabcd',
+          'abcd',
+          'head-shoulders',
+          'elliott-impulse',
+          'elliott-correction',
+          'text',
+          'note',
+          'callout',
+          'price-label',
+          'arrow',
+          'arrow-mark-up',
+          'arrow-mark-down',
+          'flag'
+        ] &&
+        data.points is list && data.points.size() >= 1 && data.points.size() <= 250 && data.points[0] is map &&
+        data.color is string && data.color.size() >= 3 && data.color.size() <= 24 &&
+        data.lineWidth is number && data.lineWidth >= 0.5 && data.lineWidth <= 10 &&
+        data.lineStyle in ['solid', 'dashed', 'dotted'] &&
+        data.text is string && data.text.size() <= 240 &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 80)) &&
+        (!('showLabel' in data) || data.showLabel is bool) &&
+        (!('labelPosition' in data) || data.labelPosition in ['top-left', 'top', 'top-right', 'left', 'middle', 'right', 'bottom-left', 'bottom', 'bottom-right']) &&
+        (!('showPrice' in data) || data.showPrice is bool) &&
+        (!('fillColor' in data) || (data.fillColor is string && data.fillColor.size() <= 24)) &&
+        (!('fillOpacity' in data) || (data.fillOpacity is number && data.fillOpacity >= 0 && data.fillOpacity <= 1)) &&
+        (!('showBackground' in data) || data.showBackground is bool) &&
+        (!('fontSize' in data) || (data.fontSize is number && data.fontSize >= 8 && data.fontSize <= 48)) &&
+        (!('extendLeft' in data) || data.extendLeft is bool) &&
+        (!('extendRight' in data) || data.extendRight is bool) &&
+        (!('fibLevels' in data) || (data.fibLevels is list && data.fibLevels.size() <= 20 && (data.fibLevels.size() == 0 || data.fibLevels[0] is map))) &&
+        data.visible is bool &&
+        data.locked is bool &&
+        data.clientCreatedAt is number && data.clientCreatedAt > 0 &&
+        data.accountSize is number && data.accountSize >= 0 && data.accountSize <= 1000000000 &&
+        data.riskPercent is number && data.riskPercent >= 0 && data.riskPercent <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserAlert(data, userId) {
+      return data is map &&
+        data.keys().hasAll([
+          'ownerId',
+          'symbol',
+          'condition',
+          'targetPrice',
+          'note',
+          'active',
+          'triggeredAtMs',
+          'clientCreatedAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'symbol',
+          'condition',
+          'targetPrice',
+          'kind',
+          'drawingId',
+          'indicatorUid',
+          'indicatorThreshold',
+          'webhookUrl',
+          'browserNotify',
+          'note',
+          'active',
+          'triggeredAtMs',
+          'clientCreatedAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 24 &&
+        data.condition in ['above', 'below'] &&
+        data.targetPrice is number && data.targetPrice >= 0 &&
+        (!('kind' in data) || data.kind in ['price', 'drawing', 'indicator']) &&
+        (!('drawingId' in data) || (data.drawingId is string && data.drawingId.size() <= 128)) &&
+        (!('indicatorUid' in data) || (data.indicatorUid is string && data.indicatorUid.size() <= 128)) &&
+        (!('indicatorThreshold' in data) || data.indicatorThreshold is number) &&
+        (!('webhookUrl' in data) || (data.webhookUrl is string && data.webhookUrl.size() <= 400)) &&
+        (!('browserNotify' in data) || data.browserNotify is bool) &&
+        data.note is string && data.note.size() <= 200 &&
+        data.active is bool &&
+        data.triggeredAtMs is number && data.triggeredAtMs >= 0 &&
+        data.clientCreatedAt is number && data.clientCreatedAt > 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPaperTrade(data, userId) {
+      return data is map &&
+        data.keys().hasAll([
+          'ownerId',
+          'symbol',
+          'side',
+          'entryPrice',
+          'qty',
+          'notionalUsd',
+          'stopLoss',
+          'takeProfit',
+          'note',
+          'status',
+          'exitPrice',
+          'exitReason',
+          'realizedPnl',
+          'openedAtMs',
+          'closedAtMs',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'symbol',
+          'side',
+          'entryPrice',
+          'qty',
+          'notionalUsd',
+          'stopLoss',
+          'takeProfit',
+          'note',
+          'status',
+          'exitPrice',
+          'exitReason',
+          'realizedPnl',
+          'openedAtMs',
+          'closedAtMs',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 24 &&
+        data.side in ['long', 'short'] &&
+        data.entryPrice is number && data.entryPrice > 0 &&
+        data.qty is number && data.qty > 0 &&
+        data.notionalUsd is number && data.notionalUsd > 0 &&
+        data.stopLoss is number && data.stopLoss >= 0 &&
+        data.takeProfit is number && data.takeProfit >= 0 &&
+        data.note is string && data.note.size() <= 200 &&
+        data.status in ['open', 'closed'] &&
+        data.exitPrice is number && data.exitPrice >= 0 &&
+        data.exitReason in ['none', 'manual', 'sl', 'tp'] &&
+        data.realizedPnl is number &&
+        data.openedAtMs is number && data.openedAtMs > 0 &&
+        data.closedAtMs is number && data.closedAtMs >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data, adminUid) {
+      return data is map &&
+        data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'role',
+          'addedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'role',
+          'addedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == adminUid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.role in ['super_admin', 'admin'] &&
+        isValidId(data.addedByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPlatformConfig(data) {
+      return data is map &&
+        data.keys().hasAll([
+          'announcementEnabled',
+          'announcementText',
+          'announcementTone',
+          'maintenanceMode',
+          'allowGuestMode',
+          'defaultPaperStartingBalance',
+          'featuredSymbols',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'announcementEnabled',
+          'announcementText',
+          'announcementTone',
+          'maintenanceMode',
+          'allowGuestMode',
+          'defaultPaperStartingBalance',
+          'featuredSymbols',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.announcementEnabled is bool &&
+        data.announcementText is string && data.announcementText.size() <= 240 &&
+        data.announcementTone in ['info', 'warning', 'success'] &&
+        data.maintenanceMode is bool &&
+        data.allowGuestMode is bool &&
+        data.defaultPaperStartingBalance is number &&
+        data.defaultPaperStartingBalance >= 100 &&
+        data.defaultPaperStartingBalance <= 10000000 &&
+        data.featuredSymbols is list &&
+        data.featuredSymbols.size() <= 12 &&
+        (data.featuredSymbols.size() == 0 || data.featuredSymbols[0] is string) &&
+        isValidId(data.updatedByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminLog(data) {
+      return data is map &&
+        data.keys().hasAll([
+          'actorUid',
+          'action',
+          'targetType',
+          'targetId',
+          'summary',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'actorUid',
+          'action',
+          'targetType',
+          'targetId',
+          'summary',
+          'createdAt'
+        ]) &&
+        isValidId(data.actorUid) &&
+        data.actorUid == request.auth.uid &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 64 &&
+        data.targetType in ['user', 'config', 'admin', 'trade', 'drawing', 'alert'] &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 280 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserMt5Account(data, userId, accountId) {
+      return data is map &&
+        data.keys().hasAll([
+          'ownerId',
+          'accountId',
+          'maskedLogin',
+          'brokerName',
+          'serverName',
+          'currency',
+          'isDemo',
+          'connectionStatus',
+          'executionMode',
+          'automatedOptIn',
+          'emergencyStop',
+          'emergencyCloseAuthorized',
+          'symbolSuffix',
+          'maxVolumeLots',
+          'maxOpenPositions',
+          'maxDailyLoss',
+          'requireStopLoss',
+          'allowedSymbols',
+          'lastHeartbeatMs',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'accountId',
+          'maskedLogin',
+          'brokerName',
+          'serverName',
+          'currency',
+          'isDemo',
+          'connectionStatus',
+          'executionMode',
+          'automatedOptIn',
+          'emergencyStop',
+          'emergencyCloseAuthorized',
+          'symbolSuffix',
+          'maxVolumeLots',
+          'maxOpenPositions',
+          'maxDailyLoss',
+          'requireStopLoss',
+          'allowedSymbols',
+          'lastHeartbeatMs',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        isValidId(data.accountId) &&
+        data.accountId == accountId &&
+        data.maskedLogin is string && data.maskedLogin.size() >= 1 && data.maskedLogin.size() <= 32 &&
+        data.brokerName is string && data.brokerName.size() >= 1 && data.brokerName.size() <= 80 &&
+        data.serverName is string && data.serverName.size() <= 80 &&
+        data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 12 &&
+        data.isDemo is bool &&
+        data.connectionStatus in ['unpaired', 'paired', 'connected', 'stale', 'disconnected', 'revoked'] &&
+        data.executionMode in ['MANUAL', 'AUTOMATED'] &&
+        data.automatedOptIn is bool &&
+        data.emergencyStop is bool &&
+        data.emergencyCloseAuthorized is bool &&
+        data.symbolSuffix is string && data.symbolSuffix.size() <= 12 &&
+        data.maxVolumeLots is number && data.maxVolumeLots >= 0.01 && data.maxVolumeLots <= 100 &&
+        data.maxOpenPositions is number && data.maxOpenPositions >= 1 && data.maxOpenPositions <= 100 &&
+        data.maxDailyLoss is number && data.maxDailyLoss >= 0 && data.maxDailyLoss <= 1000000 &&
+        data.requireStopLoss is bool &&
+        data.allowedSymbols is list && data.allowedSymbols.size() <= 40 && (data.allowedSymbols.size() == 0 || data.allowedSymbols[0] is string) &&
+        data.lastHeartbeatMs is number && data.lastHeartbeatMs >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserMt5Execution(data, userId) {
+      return data is map &&
+        data.keys().hasAll([
+          'ownerId',
+          'accountId',
+          'commandId',
+          'symbol',
+          'action',
+          'executionMode',
+          'filledVolume',
+          'fillPrice',
+          'retcode',
+          'status',
+          'realizedPnl',
+          'executedAtMs',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'accountId',
+          'commandId',
+          'symbol',
+          'action',
+          'executionMode',
+          'filledVolume',
+          'fillPrice',
+          'retcode',
+          'status',
+          'realizedPnl',
+          'executedAtMs',
+          'createdAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        isValidId(data.accountId) &&
+        data.commandId is string && data.commandId.size() >= 1 && data.commandId.size() <= 64 &&
+        data.symbol is string && data.symbol.size() <= 32 &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 24 &&
+        data.executionMode in ['MANUAL', 'AUTOMATED'] &&
+        data.filledVolume is number && data.filledVolume >= 0 && data.filledVolume <= 1000 &&
+        data.fillPrice is number && data.fillPrice >= 0 &&
+        data.retcode is number &&
+        data.status in ['filled', 'rejected', 'failed'] &&
+        data.realizedPnl is number &&
+        data.executedAtMs is number && data.executedAtMs > 0 &&
+        data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (
+        isAdmin() ||
+        (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+      );
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserWorkspace(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserWorkspace(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'workspaceRole',
+            'paperStartingBalance',
+            'paperBalance',
+            'updatedAt'
+          ])) ||
+          (isOwner(userId) && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'workspaceRole',
+              'confirmBeforeClearDrawings',
+              'themeMode',
+              'customThemeOverrides',
+              'chartSettings',
+              'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'authProvider',
+              'lastLoginAtMs',
+              'loginCount',
+              'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'layoutMode',
+              'panes',
+              'activePaneId',
+              'templates',
+              'savedLayouts',
+              'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'watchlists',
+              'activeWatchlistId',
+              'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'paperStartingBalance',
+              'paperBalance',
+              'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'workspaceRole',
+              'confirmBeforeClearDrawings',
+              'themeMode',
+              'layoutMode',
+              'activePaneId',
+              'activeWatchlistId',
+              'chartSettings',
+              'customThemeOverrides',
+              'panes',
+              'watchlists',
+              'templates',
+              'savedLayouts',
+              'paperStartingBalance',
+              'paperBalance',
+              'authProvider',
+              'lastLoginAtMs',
+              'loginCount',
+              'updatedAt'
+            ])
+          ))
+        );
+      allow delete: if isSignedIn() && isValidId(userId) && (
+        isAdmin() ||
+        (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+      );
+
+      match /sessions/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && (
+          isAdmin() ||
+          (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+        );
+        allow list: if isValidId(userId) && (
+          isAdmin() ||
+          (isOwner(userId) && resource.data.ownerId == request.auth.uid)
+        );
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(sessionId) &&
+          isOwner(userId) &&
+          isValidUserSession(incoming(), userId, sessionId) &&
+          incoming().status == 'active' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(sessionId) &&
+          isOwner(userId) &&
+          isValidUserSession(incoming(), userId, sessionId) &&
+          existing().status == 'active' &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().sessionId == existing().sessionId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().createdAtMs == existing().createdAtMs &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'lastSeenAtMs',
+            'status',
+            'deviceLabel',
+            'updatedAt'
+          ]);
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(sessionId) && (
+          isAdmin() ||
+          (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+        );
+      }
+
+      match /drawings/{drawingId} {
+        allow get: if isValidId(userId) && isValidId(drawingId) && (
+          isAdmin() ||
+          (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+        );
+        allow list: if isValidId(userId) && (
+          isAdmin() ||
+          (isOwner(userId) && resource.data.ownerId == request.auth.uid)
+        );
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(drawingId) &&
+          isOwner(userId) &&
+          isValidUserDrawing(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(drawingId) &&
+          isOwner(userId) &&
+          isValidUserDrawing(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'points',
+            'text',
+            'name',
+            'showLabel',
+            'labelPosition',
+            'showPrice',
+            'fillColor',
+            'fillOpacity',
+            'showBackground',
+            'fontSize',
+            'extendLeft',
+            'extendRight',
+            'fibLevels',
+            'color',
+            'lineWidth',
+            'lineStyle',
+            'visible',
+            'locked',
+            'accountSize',
+            'riskPercent',
+            'updatedAt'
+          ]);
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(drawingId) && (
+          isAdmin() ||
+          (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+        );
+      }
+
+      match /alerts/{alertId} {
+        allow get: if isValidId(userId) && isValidId(alertId) && (
+          isAdmin() ||
+          (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+        );
+        allow list: if isValidId(userId) && (
+          isAdmin() ||
+          (isOwner(userId) && resource.data.ownerId == request.auth.uid)
+        );
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(alertId) &&
+          isOwner(userId) &&
+          isValidUserAlert(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(alertId) &&
+          isOwner(userId) &&
+          isValidUserAlert(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['active', 'triggeredAtMs', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['note', 'targetPrice', 'condition', 'kind', 'drawingId', 'indicatorUid', 'indicatorThreshold', 'webhookUrl', 'browserNotify', 'updatedAt'])
+          );
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(alertId) && (
+          isAdmin() ||
+          (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+        );
+      }
+
+      match /paperTrades/{tradeId} {
+        allow get: if isValidId(userId) && isValidId(tradeId) && (
+          isAdmin() ||
+          (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+        );
+        allow list: if isValidId(userId) && (
+          isAdmin() ||
+          (isOwner(userId) && resource.data.ownerId == request.auth.uid)
+        );
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(tradeId) &&
+          isOwner(userId) &&
+          isValidUserPaperTrade(incoming(), userId) &&
+          (
+            (incoming().status == 'open' && incoming().exitReason == 'none') ||
+            (incoming().status == 'closed' && incoming().exitReason in ['manual', 'sl', 'tp'] && incoming().closedAtMs > 0)
+          ) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(tradeId) &&
+          isOwner(userId) &&
+          isValidUserPaperTrade(incoming(), userId) &&
+          existing().status == 'open' &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          (
+            (incoming().status == 'closed' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'exitPrice', 'exitReason', 'realizedPnl', 'closedAtMs', 'updatedAt'])) ||
+            (incoming().status == 'open' && incoming().diff(existing()).affectedKeys().hasOnly(['stopLoss', 'takeProfit', 'note', 'updatedAt']))
+          );
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(tradeId) && (
+          isAdmin() ||
+          (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+        );
+      }
+
+      match /mt5Accounts/{accountId} {
+        allow get: if isValidId(userId) && isValidId(accountId) && (
+          isAdmin() ||
+          (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+        );
+        allow list: if isValidId(userId) && (
+          isAdmin() ||
+          (isOwner(userId) && resource.data.ownerId == request.auth.uid)
+        );
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(accountId) &&
+          isOwner(userId) &&
+          isValidUserMt5Account(incoming(), userId, accountId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(accountId) &&
+          isOwner(userId) &&
+          isValidUserMt5Account(incoming(), userId, accountId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().accountId == existing().accountId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'maskedLogin',
+            'brokerName',
+            'serverName',
+            'currency',
+            'isDemo',
+            'connectionStatus',
+            'executionMode',
+            'automatedOptIn',
+            'emergencyStop',
+            'emergencyCloseAuthorized',
+            'symbolSuffix',
+            'maxVolumeLots',
+            'maxOpenPositions',
+            'maxDailyLoss',
+            'requireStopLoss',
+            'allowedSymbols',
+            'lastHeartbeatMs',
+            'updatedAt'
+          ]);
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(accountId) && (
+          isAdmin() ||
+          (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+        );
+      }
+
+      match /mt5Executions/{executionId} {
+        allow get: if isValidId(userId) && isValidId(executionId) && (
+          isAdmin() ||
+          (isOwner(userId) && (resource == null || existing().ownerId == request.auth.uid))
+        );
+        allow list: if isValidId(userId) && (
+          isAdmin() ||
+          (isOwner(userId) && resource.data.ownerId == request.auth.uid)
+        );
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(executionId) &&
+          isOwner(userId) &&
+          isValidUserMt5Execution(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          workspaceExists(userId);
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(executionId) && isAdmin();
+      }
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(adminUid) &&
+        isValidAdminMember(incoming(), adminUid) &&
+        incoming().addedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(adminUid) &&
+        isValidAdminMember(incoming(), adminUid) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'role', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
+    }
+
+    match /platformConfig/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if false;
+      allow create: if isAdmin() &&
+        configId == 'global' &&
+        isValidPlatformConfig(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        configId == 'global' &&
+        isValidPlatformConfig(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'announcementEnabled',
+          'announcementText',
+          'announcementTone',
+          'maintenanceMode',
+          'allowGuestMode',
+          'defaultPaperStartingBalance',
+          'featuredSymbols',
+          'updatedByUid',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /adminLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(logId) &&
+        isValidAdminLog(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
