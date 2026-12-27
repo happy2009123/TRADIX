@@ -96,6 +96,24 @@ const YAHOO_HEADERS: Record<string, string> = {
 
 const YAHOO_SYMBOL_ALIASES: Record<string, string> = {
   '^SSEC': '000001.SS',
+  ETHUSD: 'ETH-USD',
+  BTCUSD: 'BTC-USD',
+  SOLUSD: 'SOL-USD',
+  XRPUSD: 'XRP-USD',
+  DOGEUSD: 'DOGE-USD',
+  ADAUSD: 'ADA-USD',
+  BNBUSD: 'BNB-USD',
+  LTCUSD: 'LTC-USD',
+  XAUUSD: 'GC=F',
+  XAGUSD: 'SI=F',
+  USOIL: 'CL=F',
+  UKOIL: 'BZ=F',
+  US500: '^GSPC',
+  NAS100: '^NDX',
+  US30: '^DJI',
+  GER40: '^GDAXI',
+  UK100: '^FTSE',
+  JP225: '^N225',
 };
 
 const RANGE_FALLBACK_BY_TF: Record<Timeframe, string> = {
